@@ -1,0 +1,432 @@
+<%- include('../partials/header') %>
+
+<div class="container-fluid">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="page-header">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h1 class="h2 mb-1">Mission Management</h1>
+                        <p class="text-muted mb-0">Plan, monitor, and manage space missions</p>
+                    </div>
+                    <% if (user.role === 'Mission_Commander' || user.role === 'Flight_Engineer') { %>
+                        <a href="/missions/new" class="btn btn-primary">
+                            <i class="fas fa-plus me-2"></i>Plan New Mission
+                        </a>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mission Statistics -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="stat-card">
+                <div class="stat-card-body">
+                    <div class="stat-icon bg-info">
+                        <i class="fas fa-clipboard-list"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number"><%= missionStats.planning %></div>
+                        <div class="stat-label">Planning</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 mb-3">
+            <div class="stat-card">
+                <div class="stat-card-body">
+                    <div class="stat-icon bg-primary">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number"><%= missionStats.scheduled %></div>
+                        <div class="stat-label">Scheduled</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="stat-card">
+                <div class="stat-card-body">
+                    <div class="stat-icon bg-success">
+                        <i class="fas fa-rocket"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number"><%= missionStats.active %></div>
+                        <div class="stat-label">Active</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="stat-card">
+                <div class="stat-card-body">
+                    <div class="stat-icon bg-secondary">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number"><%= missionStats.completed %></div>
+                        <div class="stat-label">Completed</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters and Search -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <form method="GET" action="/missions" class="row g-3">
+                        <div class="col-md-3">
+                            <label for="status" class="form-label">Status</label>
+                            <select name="status" id="status" class="form-select">
+                                <option value="">All Statuses</option>
+                                <option value="planning" <%= filters.status === 'planning' ? 'selected' : '' %>>Planning</option>
+                                <option value="scheduled" <%= filters.status === 'scheduled' ? 'selected' : '' %>>Scheduled</option>
+                                <option value="active" <%= filters.status === 'active' ? 'selected' : '' %>>Active</option>
+                                <option value="completed" <%= filters.status === 'completed' ? 'selected' : '' %>>Completed</option>
+                                <option value="cancelled" <%= filters.status === 'cancelled' ? 'selected' : '' %>>Cancelled</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="vehicle" class="form-label">Vehicle</label>
+                            <select name="vehicle" id="vehicle" class="form-select">
+                                <option value="">All Vehicles</option>
+                                <option value="Dragon Crew" <%= filters.vehicle === 'Dragon Crew' ? 'selected' : '' %>>Dragon Crew</option>
+                                <option value="Starship" <%= filters.vehicle === 'Starship' ? 'selected' : '' %>>Starship</option>
+                                <option value="New Shepard" <%= filters.vehicle === 'New Shepard' ? 'selected' : '' %>>New Shepard</option>
+                                <option value="Orion" <%= filters.vehicle === 'Orion' ? 'selected' : '' %>>Orion</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="search" class="form-label">Search</label>
+                            <input type="text" name="search" id="search" class="form-control" 
+                                   placeholder="Mission name or description..." value="<%= filters.search || '' %>">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">&nbsp;</label>
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-search me-1"></i>Filter
+                                </button>
+                                <a href="/missions" class="btn btn-outline-secondary">Clear</a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Missions List -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">Missions</h5>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-sm btn-outline-secondary" onclick="toggleView('grid')">
+                            <i class="fas fa-th-large"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-secondary active" onclick="toggleView('list')">
+                            <i class="fas fa-list"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <% if (missions.length === 0) { %>
+                        <div class="text-center py-5">
+                            <i class="fas fa-rocket fa-4x text-muted mb-3"></i>
+                            <h4 class="text-muted">No missions found</h4>
+                            <p class="text-muted">
+                                <% if (filters.status || filters.vehicle || filters.search) { %>
+                                    Try adjusting your filters or 
+                                    <a href="/missions" class="text-decoration-none">clear all filters</a>
+                                <% } else { %>
+                                    Get started by planning your first mission
+                                <% } %>
+                            </p>
+                            <% if (user.role === 'Mission_Commander' || user.role === 'Flight_Engineer') { %>
+                                <a href="/missions/new" class="btn btn-primary">
+                                    <i class="fas fa-plus me-2"></i>Plan New Mission
+                                </a>
+                            <% } %>
+                        </div>
+                    <% } else { %>
+                        <!-- List View -->
+                        <div id="listView" class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Mission Details</th>
+                                        <th>Vehicle</th>
+                                        <th>Crew</th>
+                                        <th>Timeline</th>
+                                        <th>Risk Level</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% missions.forEach(mission => { %>
+                                        <tr>
+                                            <td>
+                                                <div class="mission-details">
+                                                    <div class="fw-semibold mb-1"><%= mission.name %></div>
+                                                    <div class="text-muted small"><%= mission.description.substring(0, 80) %>...</div>
+                                                    <% if (mission.commander) { %>
+                                                        <div class="text-muted small mt-1">
+                                                            <i class="fas fa-user-tie me-1"></i>
+                                                            <%= mission.commander.firstName %> <%= mission.commander.lastName %>
+                                                        </div>
+                                                    <% } %>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-light text-dark fs-6">
+                                                    <%= mission.vehicle %>
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <div class="crew-info">
+                                                    <span class="badge bg-primary">
+                                                        <%= mission.crew.length %> members
+                                                    </span>
+                                                    <% if (mission.crew.length > 0) { %>
+                                                        <div class="crew-avatars mt-1">
+                                                            <% mission.crew.slice(0, 3).forEach(member => { %>
+                                                                <span class="crew-avatar" data-bs-toggle="tooltip" 
+                                                                      title="<%= member.firstName %> <%= member.lastName %>">
+                                                                    <%= member.firstName.charAt(0) %><%= member.lastName.charAt(0) %>
+                                                                </span>
+                                                            <% }); %>
+                                                            <% if (mission.crew.length > 3) { %>
+                                                                <span class="crew-avatar more">+<%= mission.crew.length - 3 %></span>
+                                                            <% } %>
+                                                        </div>
+                                                    <% } %>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div class="timeline-info">
+                                                    <% if (mission.launchWindow.start) { %>
+                                                        <div class="fw-semibold">
+                                                            Launch: <%= new Date(mission.launchWindow.start).toLocaleDateString() %>
+                                                        </div>
+                                                        <% if (mission.launchWindow.end) { %>
+                                                            <div class="text-muted small">
+                                                                Window: <%= Math.ceil((new Date(mission.launchWindow.end) - new Date(mission.launchWindow.start)) / (1000 * 60 * 60 * 24)) %> days
+                                                            </div>
+                                                        <% } %>
+                                                    <% } else { %>
+                                                        <span class="text-muted">TBD</span>
+                                                    <% } %>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <% 
+                                                    let riskLevel = mission.currentRiskLevel || 'unknown';
+                                                    let riskBadgeClass = 'bg-secondary';
+                                                    if (riskLevel === 'low') riskBadgeClass = 'bg-success';
+                                                    else if (riskLevel === 'medium') riskBadgeClass = 'bg-warning text-dark';
+                                                    else if (riskLevel === 'high') riskBadgeClass = 'bg-danger';
+                                                %>
+                                                <span class="badge <%= riskBadgeClass %>">
+                                                    <%= riskLevel.charAt(0).toUpperCase() + riskLevel.slice(1) %>
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <% 
+                                                    let statusBadgeClass = 'bg-secondary';
+                                                    if (mission.status === 'active') statusBadgeClass = 'bg-success';
+                                                    else if (mission.status === 'scheduled') statusBadgeClass = 'bg-primary';
+                                                    else if (mission.status === 'planning') statusBadgeClass = 'bg-info';
+                                                    else if (mission.status === 'completed') statusBadgeClass = 'bg-secondary';
+                                                    else if (mission.status === 'cancelled') statusBadgeClass = 'bg-danger';
+                                                %>
+                                                <span class="badge <%= statusBadgeClass %>">
+                                                    <%= mission.status.charAt(0).toUpperCase() + mission.status.slice(1) %>
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <div class="btn-group btn-group-sm">
+                                                    <a href="/missions/<%= mission._id %>" class="btn btn-outline-primary" 
+                                                       data-bs-toggle="tooltip" title="View Details">
+                                                        <i class="fas fa-eye"></i>
+                                                    </a>
+                                                    <% if (user.role === 'Mission_Commander' || user.role === 'Flight_Engineer') { %>
+                                                        <a href="/missions/<%= mission._id %>/edit" class="btn btn-outline-secondary" 
+                                                           data-bs-toggle="tooltip" title="Edit Mission">
+                                                            <i class="fas fa-edit"></i>
+                                                        </a>
+                                                        <% if (mission.status === 'planning') { %>
+                                                            <button class="btn btn-outline-danger" onclick="deleteMission('<%= mission._id %>')" 
+                                                                    data-bs-toggle="tooltip" title="Delete Mission">
+                                                                <i class="fas fa-trash"></i>
+                                                            </button>
+                                                        <% } %>
+                                                    <% } %>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    <% }); %>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Grid View (Hidden by default) -->
+                        <div id="gridView" class="row" style="display: none;">
+                            <% missions.forEach(mission => { %>
+                                <div class="col-lg-4 col-md-6 mb-4">
+                                    <div class="mission-card">
+                                        <div class="mission-card-header">
+                                            <div class="d-flex justify-content-between align-items-start">
+                                                <div>
+                                                    <h6 class="mission-title"><%= mission.name %></h6>
+                                                    <p class="mission-description"><%= mission.description.substring(0, 100) %>...</p>
+                                                </div>
+                                                <div class="mission-status">
+                                                    <span class="badge bg-<%= mission.status === 'active' ? 'success' : mission.status === 'scheduled' ? 'primary' : 'secondary' %>">
+                                                        <%= mission.status.charAt(0).toUpperCase() + mission.status.slice(1) %>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="mission-card-body">
+                                            <div class="mission-info">
+                                                <div class="info-item">
+                                                    <i class="fas fa-rocket me-2"></i>
+                                                    <span><%= mission.vehicle %></span>
+                                                </div>
+                                                <div class="info-item">
+                                                    <i class="fas fa-users me-2"></i>
+                                                    <span><%= mission.crew.length %> crew members</span>
+                                                </div>
+                                                <% if (mission.launchWindow.start) { %>
+                                                    <div class="info-item">
+                                                        <i class="fas fa-calendar me-2"></i>
+                                                        <span><%= new Date(mission.launchWindow.start).toLocaleDateString() %></span>
+                                                    </div>
+                                                <% } %>
+                                                <div class="info-item">
+                                                    <i class="fas fa-exclamation-triangle me-2"></i>
+                                                    <span class="text-<%= mission.currentRiskLevel === 'low' ? 'success' : mission.currentRiskLevel === 'medium' ? 'warning' : 'danger' %>">
+                                                        <%= (mission.currentRiskLevel || 'unknown').charAt(0).toUpperCase() + (mission.currentRiskLevel || 'unknown').slice(1) %> Risk
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="mission-card-footer">
+                                            <div class="d-flex gap-2">
+                                                <a href="/missions/<%= mission._id %>" class="btn btn-primary btn-sm flex-fill">
+                                                    <i class="fas fa-eye me-1"></i>View
+                                                </a>
+                                                <% if (user.role === 'Mission_Commander' || user.role === 'Flight_Engineer') { %>
+                                                    <a href="/missions/<%= mission._id %>/edit" class="btn btn-outline-secondary btn-sm">
+                                                        <i class="fas fa-edit"></i>
+                                                    </a>
+                                                <% } %>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            <% }); %>
+                        </div>
+
+                        <!-- Pagination -->
+                        <% if (pagination.totalPages > 1) { %>
+                            <nav aria-label="Mission pagination" class="mt-4">
+                                <ul class="pagination justify-content-center">
+                                    <li class="page-item <%= pagination.currentPage === 1 ? 'disabled' : '' %>">
+                                        <a class="page-link" href="?page=<%= pagination.currentPage - 1 %>&<%= new URLSearchParams(filters).toString() %>">
+                                            <i class="fas fa-chevron-left"></i>
+                                        </a>
+                                    </li>
+                                    
+                                    <% for (let i = Math.max(1, pagination.currentPage - 2); i <= Math.min(pagination.totalPages, pagination.currentPage + 2); i++) { %>
+                                        <li class="page-item <%= i === pagination.currentPage ? 'active' : '' %>">
+                                            <a class="page-link" href="?page=<%= i %>&<%= new URLSearchParams(filters).toString() %>">
+                                                <%= i %>
+                                            </a>
+                                        </li>
+                                    <% } %>
+                                    
+                                    <li class="page-item <%= pagination.currentPage === pagination.totalPages ? 'disabled' : '' %>">
+                                        <a class="page-link" href="?page=<%= pagination.currentPage + 1 %>&<%= new URLSearchParams(filters).toString() %>">
+                                            <i class="fas fa-chevron-right"></i>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </nav>
+                        <% } %>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteModalLabel">Confirm Deletion</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete this mission? This action cannot be undone.</p>
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <strong>Warning:</strong> All associated risk analyses and crew assignments will also be removed.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form id="deleteForm" method="POST" style="display: inline;">
+                    <input type="hidden" name="_method" value="DELETE">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-trash me-2"></i>Delete Mission
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function toggleView(viewType) {
+    const listView = document.getElementById('listView');
+    const gridView = document.getElementById('gridView');
+    const buttons = document.querySelectorAll('[onclick^="toggleView"]');
+    
+    buttons.forEach(btn => btn.classList.remove('active'));
+    event.target.classList.add('active');
+    
+    if (viewType === 'grid') {
+        listView.style.display = 'none';
+        gridView.style.display = 'flex';
+    } else {
+        listView.style.display = 'block';
+        gridView.style.display = 'none';
+    }
+}
+
+function deleteMission(missionId) {
+    const deleteForm = document.getElementById('deleteForm');
+    deleteForm.action = `/missions/${missionId}`;
+    
+    const modal = new bootstrap.Modal(document.getElementById('deleteModal'));
+    modal.show();
+}
+</script>
+
+<%- include('../partials/footer') %>

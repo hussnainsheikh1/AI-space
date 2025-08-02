@@ -1,0 +1,455 @@
+<%- include('../partials/header') %>
+
+<div class="container-fluid">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="page-header">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h1 class="h2 mb-1">Passenger Management</h1>
+                        <p class="text-muted mb-0">Manage passenger profiles and clearances</p>
+                    </div>
+                    <% if (user.role !== 'Passenger') { %>
+                        <div class="btn-group">
+                            <a href="/passengers/new" class="btn btn-primary">
+                                <i class="fas fa-user-plus me-2"></i>Add Passenger
+                            </a>
+                            <button type="button" class="btn btn-outline-primary dropdown-toggle dropdown-toggle-split" 
+                                    data-bs-toggle="dropdown" aria-expanded="false">
+                                <span class="visually-hidden">Toggle Dropdown</span>
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="/passengers/import">
+                                    <i class="fas fa-upload me-2"></i>Import Passengers
+                                </a></li>
+                                <li><a class="dropdown-item" href="/passengers/export">
+                                    <i class="fas fa-download me-2"></i>Export Data
+                                </a></li>
+                            </ul>
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Passenger Statistics -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="stat-card">
+                <div class="stat-card-body">
+                    <div class="stat-icon bg-primary">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number"><%= passengerStats.total %></div>
+                        <div class="stat-label">Total Passengers</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 mb-3">
+            <div class="stat-card">
+                <div class="stat-card-body">
+                    <div class="stat-icon bg-success">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number"><%= passengerStats.cleared %></div>
+                        <div class="stat-label">Medically Cleared</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="stat-card">
+                <div class="stat-card-body">
+                    <div class="stat-icon bg-warning">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number"><%= passengerStats.pending %></div>
+                        <div class="stat-label">Pending Clearance</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="stat-card">
+                <div class="stat-card-body">
+                    <div class="stat-icon bg-info">
+                        <i class="fas fa-rocket"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number"><%= passengerStats.active %></div>
+                        <div class="stat-label">On Active Missions</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters and Search -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <form method="GET" action="/passengers" class="row g-3">
+                        <div class="col-md-3">
+                            <label for="clearanceStatus" class="form-label">Medical Clearance</label>
+                            <select name="clearanceStatus" id="clearanceStatus" class="form-select">
+                                <option value="">All Statuses</option>
+                                <option value="cleared" <%= filters.clearanceStatus === 'cleared' ? 'selected' : '' %>>Cleared</option>
+                                <option value="pending" <%= filters.clearanceStatus === 'pending' ? 'selected' : '' %>>Pending</option>
+                                <option value="expired" <%= filters.clearanceStatus === 'expired' ? 'selected' : '' %>>Expired</option>
+                                <option value="rejected" <%= filters.clearanceStatus === 'rejected' ? 'selected' : '' %>>Rejected</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="experienceLevel" class="form-label">Experience Level</label>
+                            <select name="experienceLevel" id="experienceLevel" class="form-select">
+                                <option value="">All Levels</option>
+                                <option value="First-time" <%= filters.experienceLevel === 'First-time' ? 'selected' : '' %>>First-time</option>
+                                <option value="Experienced" <%= filters.experienceLevel === 'Experienced' ? 'selected' : '' %>>Experienced</option>
+                                <option value="Professional" <%= filters.experienceLevel === 'Professional' ? 'selected' : '' %>>Professional</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="search" class="form-label">Search</label>
+                            <input type="text" name="search" id="search" class="form-control search-input" 
+                                   data-search-type="passengers"
+                                   placeholder="Name or email..." value="<%= filters.search || '' %>">
+                            <div id="passengers-search-results" class="search-results"></div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">&nbsp;</label>
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-search me-1"></i>Filter
+                                </button>
+                                <a href="/passengers" class="btn btn-outline-secondary">Clear</a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Passengers List -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">Passengers</h5>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-sm btn-outline-secondary" onclick="toggleView('grid')">
+                            <i class="fas fa-th-large"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-secondary active" onclick="toggleView('list')">
+                            <i class="fas fa-list"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <% if (passengers.length === 0) { %>
+                        <div class="text-center py-5">
+                            <i class="fas fa-users fa-4x text-muted mb-3"></i>
+                            <h4 class="text-muted">No passengers found</h4>
+                            <p class="text-muted">
+                                <% if (filters.clearanceStatus || filters.experienceLevel || filters.search) { %>
+                                    Try adjusting your filters or 
+                                    <a href="/passengers" class="text-decoration-none">clear all filters</a>
+                                <% } else { %>
+                                    Get started by adding your first passenger
+                                <% } %>
+                            </p>
+                            <% if (user.role !== 'Passenger') { %>
+                                <a href="/passengers/new" class="btn btn-primary">
+                                    <i class="fas fa-user-plus me-2"></i>Add Passenger
+                                </a>
+                            <% } %>
+                        </div>
+                    <% } else { %>
+                        <!-- List View -->
+                        <div id="listView" class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Passenger</th>
+                                        <th>Contact</th>
+                                        <th>Experience</th>
+                                        <th>Medical Status</th>
+                                        <th>Last Activity</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% passengers.forEach(passenger => { %>
+                                        <tr>
+                                            <td>
+                                                <div class="passenger-info">
+                                                    <div class="d-flex align-items-center">
+                                                        <div class="passenger-avatar me-3">
+                                                            <%= passenger.firstName.charAt(0) %><%= passenger.lastName.charAt(0) %>
+                                                        </div>
+                                                        <div>
+                                                            <div class="fw-semibold">
+                                                                <%= passenger.firstName %> <%= passenger.lastName %>
+                                                            </div>
+                                                            <div class="text-muted small">
+                                                                ID: <%= passenger._id.toString().substring(0, 8) %>
+                                                            </div>
+                                                            <% if (passenger.dateOfBirth) { %>
+                                                                <div class="text-muted small">
+                                                                    Age: <%= Math.floor((new Date() - new Date(passenger.dateOfBirth)) / (1000 * 60 * 60 * 24 * 365)) %>
+                                                                </div>
+                                                            <% } %>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div class="contact-info">
+                                                    <div class="mb-1">
+                                                        <i class="fas fa-envelope me-1"></i>
+                                                        <span class="small"><%= passenger.email %></span>
+                                                    </div>
+                                                    <% if (passenger.phoneNumber) { %>
+                                                        <div>
+                                                            <i class="fas fa-phone me-1"></i>
+                                                            <span class="small"><%= passenger.phoneNumber %></span>
+                                                        </div>
+                                                    <% } %>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div class="experience-info">
+                                                    <span class="badge bg-<%= passenger.spaceExperience?.level === 'Professional' ? 'success' : passenger.spaceExperience?.level === 'Experienced' ? 'primary' : 'secondary' %>">
+                                                        <%= passenger.spaceExperience?.level || 'Not specified' %>
+                                                    </span>
+                                                    <% if (passenger.spaceExperience?.previousFlights > 0) { %>
+                                                        <div class="text-muted small mt-1">
+                                                            <%= passenger.spaceExperience.previousFlights %> previous flights
+                                                        </div>
+                                                    <% } %>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div class="medical-status">
+                                                    <% 
+                                                        let statusBadge = 'bg-secondary';
+                                                        let statusText = 'Unknown';
+                                                        
+                                                        if (passenger.medicalClearance?.status === 'cleared') {
+                                                            statusBadge = 'bg-success';
+                                                            statusText = 'Cleared';
+                                                        } else if (passenger.medicalClearance?.status === 'pending') {
+                                                            statusBadge = 'bg-warning text-dark';
+                                                            statusText = 'Pending';
+                                                        } else if (passenger.medicalClearance?.status === 'expired') {
+                                                            statusBadge = 'bg-danger';
+                                                            statusText = 'Expired';
+                                                        } else if (passenger.medicalClearance?.status === 'rejected') {
+                                                            statusBadge = 'bg-danger';
+                                                            statusText = 'Rejected';
+                                                        }
+                                                    %>
+                                                    <span class="badge <%= statusBadge %>">
+                                                        <%= statusText %>
+                                                    </span>
+                                                    <% if (passenger.medicalClearance?.expiryDate) { %>
+                                                        <div class="text-muted small mt-1">
+                                                            Expires: <%= new Date(passenger.medicalClearance.expiryDate).toLocaleDateString() %>
+                                                        </div>
+                                                    <% } %>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div class="activity-info">
+                                                    <div class="text-muted small" data-timestamp="<%= new Date(passenger.updatedAt).getTime() %>">
+                                                        <%= new Date(passenger.updatedAt).toLocaleDateString() %>
+                                                    </div>
+                                                    <% if (passenger.lastLoginAt) { %>
+                                                        <div class="text-muted small">
+                                                            Login: <%= new Date(passenger.lastLoginAt).toLocaleDateString() %>
+                                                        </div>
+                                                    <% } %>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div class="btn-group btn-group-sm">
+                                                    <a href="/passengers/<%= passenger._id %>" class="btn btn-outline-primary" 
+                                                       data-bs-toggle="tooltip" title="View Profile">
+                                                        <i class="fas fa-eye"></i>
+                                                    </a>
+                                                    <% if (user.role !== 'Passenger' || user._id.equals(passenger._id)) { %>
+                                                        <a href="/passengers/<%= passenger._id %>/edit" class="btn btn-outline-secondary" 
+                                                           data-bs-toggle="tooltip" title="Edit Profile">
+                                                            <i class="fas fa-edit"></i>
+                                                        </a>
+                                                    <% } %>
+                                                    <% if (user.role === 'Medical_Officer' || user.role === 'Mission_Commander') { %>
+                                                        <a href="/medical/assessments/new?passengerId=<%= passenger._id %>" 
+                                                           class="btn btn-outline-success" data-bs-toggle="tooltip" title="Medical Assessment">
+                                                            <i class="fas fa-stethoscope"></i>
+                                                        </a>
+                                                    <% } %>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    <% }); %>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Grid View (Hidden by default) -->
+                        <div id="gridView" class="row" style="display: none;">
+                            <% passengers.forEach(passenger => { %>
+                                <div class="col-lg-4 col-md-6 mb-4">
+                                    <div class="passenger-card">
+                                        <div class="passenger-card-header">
+                                            <div class="passenger-avatar-large">
+                                                <%= passenger.firstName.charAt(0) %><%= passenger.lastName.charAt(0) %>
+                                            </div>
+                                            <div class="passenger-basic-info">
+                                                <h6 class="passenger-name">
+                                                    <%= passenger.firstName %> <%= passenger.lastName %>
+                                                </h6>
+                                                <p class="passenger-email"><%= passenger.email %></p>
+                                                <div class="passenger-badges">
+                                                    <span class="badge bg-<%= passenger.spaceExperience?.level === 'Professional' ? 'success' : passenger.spaceExperience?.level === 'Experienced' ? 'primary' : 'secondary' %>">
+                                                        <%= passenger.spaceExperience?.level || 'New' %>
+                                                    </span>
+                                                    <% 
+                                                        let medicalBadge = 'bg-secondary';
+                                                        let medicalText = 'Unknown';
+                                                        
+                                                        if (passenger.medicalClearance?.status === 'cleared') {
+                                                            medicalBadge = 'bg-success';
+                                                            medicalText = 'Cleared';
+                                                        } else if (passenger.medicalClearance?.status === 'pending') {
+                                                            medicalBadge = 'bg-warning text-dark';
+                                                            medicalText = 'Pending';
+                                                        } else if (passenger.medicalClearance?.status === 'expired') {
+                                                            medicalBadge = 'bg-danger';
+                                                            medicalText = 'Expired';
+                                                        }
+                                                    %>
+                                                    <span class="badge <%= medicalBadge %>">
+                                                        <%= medicalText %>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="passenger-card-body">
+                                            <div class="passenger-details">
+                                                <% if (passenger.dateOfBirth) { %>
+                                                    <div class="detail-item">
+                                                        <i class="fas fa-birthday-cake me-2"></i>
+                                                        <span>Age: <%= Math.floor((new Date() - new Date(passenger.dateOfBirth)) / (1000 * 60 * 60 * 24 * 365)) %></span>
+                                                    </div>
+                                                <% } %>
+                                                <% if (passenger.phoneNumber) { %>
+                                                    <div class="detail-item">
+                                                        <i class="fas fa-phone me-2"></i>
+                                                        <span><%= passenger.phoneNumber %></span>
+                                                    </div>
+                                                <% } %>
+                                                <% if (passenger.spaceExperience?.previousFlights > 0) { %>
+                                                    <div class="detail-item">
+                                                        <i class="fas fa-rocket me-2"></i>
+                                                        <span><%= passenger.spaceExperience.previousFlights %> flights</span>
+                                                    </div>
+                                                <% } %>
+                                                <div class="detail-item">
+                                                    <i class="fas fa-clock me-2"></i>
+                                                    <span>Updated <%= new Date(passenger.updatedAt).toLocaleDateString() %></span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="passenger-card-footer">
+                                            <div class="d-flex gap-2">
+                                                <a href="/passengers/<%= passenger._id %>" class="btn btn-primary btn-sm flex-fill">
+                                                    <i class="fas fa-eye me-1"></i>View
+                                                </a>
+                                                <% if (user.role !== 'Passenger' || user._id.equals(passenger._id)) { %>
+                                                    <a href="/passengers/<%= passenger._id %>/edit" class="btn btn-outline-secondary btn-sm">
+                                                        <i class="fas fa-edit"></i>
+                                                    </a>
+                                                <% } %>
+                                                <% if (user.role === 'Medical_Officer' || user.role === 'Mission_Commander') { %>
+                                                    <a href="/medical/assessments/new?passengerId=<%= passenger._id %>" 
+                                                       class="btn btn-outline-success btn-sm">
+                                                        <i class="fas fa-stethoscope"></i>
+                                                    </a>
+                                                <% } %>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            <% }); %>
+                        </div>
+
+                        <!-- Pagination -->
+                        <% if (pagination.totalPages > 1) { %>
+                            <nav aria-label="Passenger pagination" class="mt-4">
+                                <ul class="pagination justify-content-center">
+                                    <li class="page-item <%= pagination.currentPage === 1 ? 'disabled' : '' %>">
+                                        <a class="page-link" href="?page=<%= pagination.currentPage - 1 %>&<%= new URLSearchParams(filters).toString() %>">
+                                            <i class="fas fa-chevron-left"></i>
+                                        </a>
+                                    </li>
+                                    
+                                    <% for (let i = Math.max(1, pagination.currentPage - 2); i <= Math.min(pagination.totalPages, pagination.currentPage + 2); i++) { %>
+                                        <li class="page-item <%= i === pagination.currentPage ? 'active' : '' %>">
+                                            <a class="page-link" href="?page=<%= i %>&<%= new URLSearchParams(filters).toString() %>">
+                                                <%= i %>
+                                            </a>
+                                        </li>
+                                    <% } %>
+                                    
+                                    <li class="page-item <%= pagination.currentPage === pagination.totalPages ? 'disabled' : '' %>">
+                                        <a class="page-link" href="?page=<%= pagination.currentPage + 1 %>&<%= new URLSearchParams(filters).toString() %>">
+                                            <i class="fas fa-chevron-right"></i>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </nav>
+                        <% } %>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function toggleView(viewType) {
+    const listView = document.getElementById('listView');
+    const gridView = document.getElementById('gridView');
+    const buttons = document.querySelectorAll('[onclick^="toggleView"]');
+    
+    buttons.forEach(btn => btn.classList.remove('active'));
+    event.target.classList.add('active');
+    
+    if (viewType === 'grid') {
+        listView.style.display = 'none';
+        gridView.style.display = 'flex';
+    } else {
+        listView.style.display = 'block';
+        gridView.style.display = 'none';
+    }
+}
+
+// Initialize search functionality
+document.addEventListener('DOMContentLoaded', function() {
+    SpaceMissionControl.initializeSearch();
+});
+</script>
+
+<%- include('../partials/footer') %>

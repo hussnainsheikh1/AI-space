@@ -1,0 +1,625 @@
+<%- include('../partials/header') %>
+
+<div class="container-fluid">
+  <!-- Page Header -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="page-header">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <h1 class="h2 mb-1">Medical Center</h1>
+            <p class="text-muted mb-0">
+              Medical assessments and clearance management
+            </p>
+          </div>
+          <% if (user.role === 'Medical_Officer' || user.role ===
+          'Mission_Commander') { %>
+          <div class="btn-group">
+            <a href="/medical/assessments/new" class="btn btn-primary">
+              <i class="fas fa-plus me-2"></i>New Assessment
+            </a>
+            <button
+              type="button"
+              class="btn btn-outline-primary dropdown-toggle dropdown-toggle-split"
+              data-bs-toggle="dropdown"
+              aria-expanded="false"
+            >
+              <span class="visually-hidden">Toggle Dropdown</span>
+            </button>
+            <ul class="dropdown-menu">
+              <li>
+                <a class="dropdown-item" href="/medical/reports">
+                  <i class="fas fa-chart-bar me-2"></i>Medical Reports
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item" href="/medical/clearances">
+                  <i class="fas fa-clipboard-check me-2"></i>Clearance Status
+                </a>
+              </li>
+              <li><hr class="dropdown-divider" /></li>
+              <li>
+                <a class="dropdown-item" href="/medical/protocols">
+                  <i class="fas fa-book-medical me-2"></i>Medical Protocols
+                </a>
+              </li>
+            </ul>
+          </div>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Medical Overview Dashboard -->
+  <div class="row mb-4">
+    <div class="col-md-3 mb-3">
+      <div class="stat-card medical-card-cleared">
+        <div class="stat-card-body">
+          <div class="stat-icon bg-success">
+            <i class="fas fa-check-circle"></i>
+          </div>
+          <div class="stat-content">
+            <div class="stat-number"><%= medicalStats.cleared %></div>
+            <div class="stat-label">Medically Cleared</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-3 mb-3">
+      <div class="stat-card medical-card-pending">
+        <div class="stat-card-body">
+          <div class="stat-icon bg-warning">
+            <i class="fas fa-clock"></i>
+          </div>
+          <div class="stat-content">
+            <div class="stat-number"><%= medicalStats.pending %></div>
+            <div class="stat-label">Pending Review</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-3 mb-3">
+      <div class="stat-card medical-card-expired">
+        <div class="stat-card-body">
+          <div class="stat-icon bg-danger">
+            <i class="fas fa-exclamation-triangle"></i>
+          </div>
+          <div class="stat-content">
+            <div class="stat-number"><%= medicalStats.expired %></div>
+            <div class="stat-label">Expired Clearances</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-3 mb-3">
+      <div class="stat-card medical-card-assessments">
+        <div class="stat-card-body">
+          <div class="stat-icon bg-info">
+            <i class="fas fa-stethoscope"></i>
+          </div>
+          <div class="stat-content">
+            <div class="stat-number"><%= medicalStats.totalAssessments %></div>
+            <div class="stat-label">Total Assessments</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Medical Dashboard -->
+  <div class="row mb-4">
+    <div class="col-lg-8">
+      <div class="card">
+        <div
+          class="card-header d-flex justify-content-between align-items-center"
+        >
+          <h5 class="card-title mb-0">
+            <i class="fas fa-heartbeat me-2"></i>Medical Clearance Overview
+          </h5>
+          <div class="btn-group btn-group-sm">
+            <button
+              class="btn btn-outline-secondary"
+              onclick="filterByStatus('all')"
+            >
+              All
+            </button>
+            <button
+              class="btn btn-outline-secondary"
+              onclick="filterByStatus('cleared')"
+            >
+              Cleared
+            </button>
+            <button
+              class="btn btn-outline-secondary"
+              onclick="filterByStatus('pending')"
+            >
+              Pending
+            </button>
+            <button
+              class="btn btn-outline-secondary"
+              onclick="filterByStatus('expired')"
+            >
+              Expired
+            </button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6">
+              <canvas id="medicalStatusChart" height="300"></canvas>
+            </div>
+            <div class="col-md-6">
+              <div class="medical-summary">
+                <h6 class="fw-semibold mb-3">Clearance Distribution</h6>
+                <div class="clearance-item mb-3">
+                  <div
+                    class="d-flex justify-content-between align-items-center mb-1"
+                  >
+                    <span class="clearance-label">
+                      <i class="fas fa-circle text-success me-2"></i>Cleared
+                    </span>
+                    <span class="clearance-value"
+                      ><%= medicalStats.cleared %> (<%=
+                      Math.round((medicalStats.cleared / medicalStats.total) *
+                      100) %>%)</span
+                    >
+                  </div>
+                </div>
+                <div class="clearance-item mb-3">
+                  <div
+                    class="d-flex justify-content-between align-items-center mb-1"
+                  >
+                    <span class="clearance-label">
+                      <i class="fas fa-circle text-warning me-2"></i>Pending
+                    </span>
+                    <span class="clearance-value"
+                      ><%= medicalStats.pending %> (<%=
+                      Math.round((medicalStats.pending / medicalStats.total) *
+                      100) %>%)</span
+                    >
+                  </div>
+                </div>
+                <div class="clearance-item mb-3">
+                  <div
+                    class="d-flex justify-content-between align-items-center mb-1"
+                  >
+                    <span class="clearance-label">
+                      <i class="fas fa-circle text-danger me-2"></i>Expired
+                    </span>
+                    <span class="clearance-value"
+                      ><%= medicalStats.expired %> (<%=
+                      Math.round((medicalStats.expired / medicalStats.total) *
+                      100) %>%)</span
+                    >
+                  </div>
+                </div>
+                <div class="clearance-item mb-3">
+                  <div
+                    class="d-flex justify-content-between align-items-center mb-1"
+                  >
+                    <span class="clearance-label">
+                      <i class="fas fa-circle text-secondary me-2"></i>Other
+                    </span>
+                    <span class="clearance-value">
+                      <%= medicalStats.total - medicalStats.cleared -
+                      medicalStats.pending - medicalStats.expired %> (<%=
+                      Math.round(((medicalStats.total - medicalStats.cleared -
+                      medicalStats.pending - medicalStats.expired) /
+                      medicalStats.total) * 100) %>%)
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="card">
+        <div class="card-header">
+          <h5 class="card-title mb-0">
+            <i class="fas fa-exclamation-triangle me-2"></i>Medical Alerts
+          </h5>
+        </div>
+        <div class="card-body">
+          <% if (medicalAlerts.length === 0) { %>
+          <div class="text-center py-3">
+            <i class="fas fa-shield-alt fa-3x text-success mb-2"></i>
+            <p class="text-muted mb-0">No medical alerts</p>
+            <small class="text-success">All clearances up to date</small>
+          </div>
+          <% } else { %>
+          <div class="alerts-list">
+            <% medicalAlerts.forEach(alert => { %>
+            <div
+              class="medical-alert-item <%= alert.type === 'critical' ? 'alert-critical' : alert.type === 'warning' ? 'alert-warning' : 'alert-info' %>"
+            >
+              <div class="alert-icon">
+                <i
+                  class="fas fa-<%= alert.type === 'critical' ? 'times-circle' : alert.type === 'warning' ? 'exclamation-triangle' : 'info-circle' %>"
+                ></i>
+              </div>
+              <div class="alert-content">
+                <div class="alert-title"><%= alert.title %></div>
+                <div class="alert-description"><%= alert.description %></div>
+                <div class="alert-time">
+                  <small class="text-muted">
+                    <%= new Date(alert.timestamp).toLocaleDateString() %>
+                  </small>
+                </div>
+              </div>
+            </div>
+            <% }); %>
+          </div>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Medical Assessments -->
+  <div class="row">
+    <div class="col-12">
+      <div class="card">
+        <div
+          class="card-header d-flex justify-content-between align-items-center"
+        >
+          <h5 class="card-title mb-0">Recent Medical Assessments</h5>
+          <div class="d-flex gap-2">
+            <div class="btn-group btn-group-sm">
+              <button
+                class="btn btn-outline-secondary"
+                onclick="filterAssessments('all')"
+              >
+                All
+              </button>
+              <button
+                class="btn btn-outline-secondary"
+                onclick="filterAssessments('completed')"
+              >
+                Completed
+              </button>
+              <button
+                class="btn btn-outline-secondary"
+                onclick="filterAssessments('pending')"
+              >
+                Pending
+              </button>
+            </div>
+            <% if (user.role === 'Medical_Officer' || user.role ===
+            'Mission_Commander') { %>
+            <a href="/medical/assessments/new" class="btn btn-sm btn-primary">
+              <i class="fas fa-plus me-1"></i>New Assessment
+            </a>
+            <% } %>
+          </div>
+        </div>
+        <div class="card-body">
+          <% if (assessments.length === 0) { %>
+          <div class="text-center py-5">
+            <i class="fas fa-stethoscope fa-4x text-muted mb-3"></i>
+            <h4 class="text-muted">No medical assessments found</h4>
+            <p class="text-muted">
+              Create your first medical assessment to get started
+            </p>
+            <% if (user.role === 'Medical_Officer' || user.role ===
+            'Mission_Commander') { %>
+            <a href="/medical/assessments/new" class="btn btn-primary">
+              <i class="fas fa-plus me-2"></i>New Assessment
+            </a>
+            <% } %>
+          </div>
+          <% } else { %>
+          <div class="table-responsive">
+            <table class="table table-hover">
+              <thead>
+                <tr>
+                  <th>Patient</th>
+                  <th>Assessment Date</th>
+                  <th>Medical Officer</th>
+                  <th>Assessment Type</th>
+                  <th>Clearance Status</th>
+                  <th>Valid Until</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% assessments.forEach(assessment => { %>
+                <tr>
+                  <td>
+                    <div class="patient-info">
+                      <div class="d-flex align-items-center">
+                        <div class="patient-avatar me-2">
+                          <%= assessment.patient.firstName.charAt(0) %><%=
+                          assessment.patient.lastName.charAt(0) %>
+                        </div>
+                        <div>
+                          <div class="fw-semibold">
+                            <%= assessment.patient.firstName %> <%=
+                            assessment.patient.lastName %>
+                          </div>
+                          <div class="text-muted small">
+                            <%= assessment.patient.email %>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="assessment-date">
+                      <div>
+                        <%= new
+                        Date(assessment.assessmentDate).toLocaleDateString() %>
+                      </div>
+                      <div class="text-muted small">
+                        <%= new
+                        Date(assessment.assessmentDate).toLocaleTimeString() %>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="medical-officer">
+                      <div class="fw-semibold">
+                        <%= assessment.medicalOfficer.firstName %> <%=
+                        assessment.medicalOfficer.lastName %>
+                      </div>
+                      <div class="text-muted small">Medical Officer</div>
+                    </div>
+                  </td>
+                  <td>
+                    <span
+                      class="badge bg-<%= assessment.assessmentType === 'Pre-flight' ? 'primary' : assessment.assessmentType === 'Post-flight' ? 'success' : 'info' %>"
+                    >
+                      <%= assessment.assessmentType %>
+                    </span>
+                  </td>
+                  <td>
+                    <div class="clearance-status">
+                      <% let statusBadge = 'bg-secondary'; let statusText =
+                      'Unknown'; if (assessment.clearanceStatus === 'cleared') {
+                      statusBadge = 'bg-success'; statusText = 'Cleared'; } else
+                      if (assessment.clearanceStatus === 'conditional') {
+                      statusBadge = 'bg-warning text-dark'; statusText =
+                      'Conditional'; } else if (assessment.clearanceStatus ===
+                      'not_cleared') { statusBadge = 'bg-danger'; statusText =
+                      'Not Cleared'; } else if (assessment.clearanceStatus ===
+                      'pending') { statusBadge = 'bg-info'; statusText =
+                      'Pending'; } %>
+                      <span class="badge <%= statusBadge %>">
+                        <%= statusText %>
+                      </span>
+                      <% if (assessment.clearanceStatus === 'conditional' &&
+                      assessment.conditions && assessment.conditions.length > 0)
+                      { %>
+                      <div class="text-muted small mt-1">
+                        <i class="fas fa-info-circle me-1"></i>
+                        <%= assessment.conditions.length %> condition(s)
+                      </div>
+                      <% } %>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="validity">
+                      <% if (assessment.validUntil) { %>
+                      <div>
+                        <%= new Date(assessment.validUntil).toLocaleDateString()
+                        %>
+                      </div>
+                      <% const daysUntilExpiry = Math.ceil((new
+                      Date(assessment.validUntil) - new Date()) / (1000 * 60 *
+                      60 * 24)); let expiryClass = 'text-success'; if
+                      (daysUntilExpiry < 0) expiryClass = 'text-danger'; else if
+                      (daysUntilExpiry < 30) expiryClass = 'text-warning'; %>
+                      <div class="<%= expiryClass %> small">
+                        <% if (daysUntilExpiry < 0) { %> Expired <%=
+                        Math.abs(daysUntilExpiry) %> days ago <% } else if
+                        (daysUntilExpiry === 0) { %> Expires today <% } else {
+                        %> <%= daysUntilExpiry %> days remaining <% } %>
+                      </div>
+                      <% } else { %>
+                      <span class="text-muted">No expiry</span>
+                      <% } %>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="btn-group btn-group-sm">
+                      <a
+                        href="/medical/assessments/<%= assessment._id %>"
+                        class="btn btn-outline-primary"
+                        data-bs-toggle="tooltip"
+                        title="View Assessment"
+                      >
+                        <i class="fas fa-eye"></i>
+                      </a>
+                      <% if (user.role === 'Medical_Officer' || user.role ===
+                      'Mission_Commander') { %> <% if
+                      (assessment.clearanceStatus === 'pending') { %>
+                      <a
+                        href="/medical/assessments/<%= assessment._id %>/edit"
+                        class="btn btn-outline-secondary"
+                        data-bs-toggle="tooltip"
+                        title="Complete Assessment"
+                      >
+                        <i class="fas fa-edit"></i>
+                      </a>
+                      <% } %> <% } %>
+                      <div class="dropdown">
+                        <button
+                          class="btn btn-outline-secondary dropdown-toggle"
+                          type="button"
+                          data-bs-toggle="dropdown"
+                          aria-expanded="false"
+                        >
+                          <i class="fas fa-ellipsis-v"></i>
+                        </button>
+                        <ul class="dropdown-menu">
+                          <li>
+                            <a
+                              class="dropdown-item"
+                              href="/medical/assessments/<%= assessment._id %>/report"
+                            >
+                              <i class="fas fa-file-medical me-2"></i>Medical
+                              Report
+                            </a>
+                          </li>
+                          <li>
+                            <a
+                              class="dropdown-item"
+                              href="/medical/assessments/<%= assessment._id %>/certificate"
+                            >
+                              <i class="fas fa-certificate me-2"></i>Clearance
+                              Certificate
+                            </a>
+                          </li>
+                          <% if (assessment.clearanceStatus === 'cleared' &&
+                          assessment.validUntil) { %>
+                          <li><hr class="dropdown-divider" /></li>
+                          <li>
+                            <a
+                              class="dropdown-item"
+                              href="/medical/assessments/<%= assessment._id %>/renew"
+                            >
+                              <i class="fas fa-redo me-2"></i>Renew Clearance
+                            </a>
+                          </li>
+                          <% } %>
+                        </ul>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+                <% }); %>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Pagination -->
+          <% if (pagination.totalPages > 1) { %>
+          <nav aria-label="Medical assessments pagination" class="mt-4">
+            <ul class="pagination justify-content-center">
+              <li
+                class="page-item <%= pagination.currentPage === 1 ? 'disabled' : '' %>"
+              >
+                <a
+                  class="page-link"
+                  href="?page=<%= pagination.currentPage - 1 %>"
+                >
+                  <i class="fas fa-chevron-left"></i>
+                </a>
+              </li>
+
+              <% for (let i = Math.max(1, pagination.currentPage - 2); i <=
+              Math.min(pagination.totalPages, pagination.currentPage + 2); i++)
+              { %>
+              <li
+                class="page-item <%= i === pagination.currentPage ? 'active' : '' %>"
+              >
+                <a class="page-link" href="?page=<%= i %>"> <%= i %> </a>
+              </li>
+              <% } %>
+
+              <li
+                class="page-item <%= pagination.currentPage === pagination.totalPages ? 'disabled' : '' %>"
+              >
+                <a
+                  class="page-link"
+                  href="?page=<%= pagination.currentPage + 1 %>"
+                >
+                  <i class="fas fa-chevron-right"></i>
+                </a>
+              </li>
+            </ul>
+          </nav>
+          <% } %> <% } %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function filterByStatus(status) {
+      // Filter assessments by clearance status
+      const buttons = document.querySelectorAll('[onclick^="filterByStatus"]');
+      buttons.forEach(btn => btn.classList.remove('btn-primary'));
+      buttons.forEach(btn => btn.classList.add('btn-outline-secondary'));
+
+      event.target.classList.remove('btn-outline-secondary');
+      event.target.classList.add('btn-primary');
+
+      console.log(`Filtering by status: ${status}`);
+      // In a real app, this would filter the table or redirect with query params
+  }
+
+  function filterAssessments(filter) {
+      // Filter assessments list
+      const buttons = document.querySelectorAll('[onclick^="filterAssessments"]');
+      buttons.forEach(btn => btn.classList.remove('btn-primary'));
+      buttons.forEach(btn => btn.classList.add('btn-outline-secondary'));
+
+      event.target.classList.remove('btn-outline-secondary');
+      event.target.classList.add('btn-primary');
+
+      console.log(`Filtering assessments: ${filter}`);
+      // In a real app, this would filter the table
+  }
+
+  // Initialize medical status chart
+  document.addEventListener('DOMContentLoaded', function() {
+      const canvas = document.getElementById('medicalStatusChart');
+      if (canvas && typeof Chart !== 'undefined') {
+          const ctx = canvas.getContext('2d');
+
+          const data = {
+              labels: ['Cleared', 'Pending', 'Expired', 'Rejected'],
+              datasets: [{
+                  data: [
+                      <%= medicalStats.cleared %>,
+                      <%= medicalStats.pending %>,
+                      <%= medicalStats.expired %>,
+                      <%= medicalStats.total - medicalStats.cleared - medicalStats.pending - medicalStats.expired %>
+                  ],
+                  backgroundColor: [
+                      'rgba(40, 167, 69, 0.8)',
+                      'rgba(255, 193, 7, 0.8)',
+                      'rgba(220, 53, 69, 0.8)',
+                      'rgba(108, 117, 125, 0.8)'
+                  ],
+                  borderColor: [
+                      'rgba(40, 167, 69, 1)',
+                      'rgba(255, 193, 7, 1)',
+                      'rgba(220, 53, 69, 1)',
+                      'rgba(108, 117, 125, 1)'
+                  ],
+                  borderWidth: 2
+              }]
+          };
+
+          new Chart(ctx, {
+              type: 'doughnut',
+              data: data,
+              options: {
+                  responsive: true,
+                  maintainAspectRatio: false,
+                  plugins: {
+                      title: {
+                          display: true,
+                          text: 'Medical Clearance Status Distribution'
+                      },
+                      legend: {
+                          position: 'bottom'
+                      }
+                  }
+              }
+          });
+      }
+  });
+</script>
+
+<%- include('../partials/footer') %>

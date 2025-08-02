@@ -1,0 +1,78 @@
+<footer class="bg-dark text-light py-4 mt-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-6">
+                <h5 class="mb-3">
+                    <i class="bi bi-rocket-takeoff me-2"></i>
+                    Space Mission Control
+                </h5>
+                <p class="text-muted">
+                    Advanced AI-powered space mission risk analysis and passenger management system.
+                    Ensuring safe and successful space travel for all missions.
+                </p>
+            </div>
+            <div class="col-md-3">
+                <h6 class="mb-3">Quick Links</h6>
+                <ul class="list-unstyled">
+                    <li><a href="/dashboard" class="text-muted text-decoration-none">Dashboard</a></li>
+                    <li><a href="/missions" class="text-muted text-decoration-none">Missions</a></li>
+                    <li><a href="/risk-analysis" class="text-muted text-decoration-none">Risk Analysis</a></li>
+                    <li><a href="/medical" class="text-muted text-decoration-none">Medical Center</a></li>
+                </ul>
+            </div>
+            <div class="col-md-3">
+                <h6 class="mb-3">Emergency Contacts</h6>
+                <ul class="list-unstyled text-muted">
+                    <li><i class="bi bi-telephone me-2"></i>+1 (555) 123-4567</li>
+                    <li><i class="bi bi-envelope me-2"></i>emergency@spacemission.com</li>
+                    <li><i class="bi bi-geo-alt me-2"></i>Mission Control Center</li>
+                </ul>
+            </div>
+        </div>
+        <hr class="my-4">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <p class="text-muted mb-0">
+                    &copy; <%= new Date().getFullYear() %> Space Mission Control. All rights reserved.
+                </p>
+            </div>
+            <div class="col-md-6 text-md-end">
+                <span class="text-muted">
+                    System Status: 
+                    <span class="badge bg-success ms-1">
+                        <i class="bi bi-circle-fill me-1"></i>Operational
+                    </span>
+                </span>
+            </div>
+        </div>
+    </div>
+</footer>
+
+    </main>
+    
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JS -->
+    <script src="/js/main.js"></script>
+    
+    <!-- Dashboard specific JS -->
+    <script>
+        // Real-time updates for dashboard stats
+        function updateDashboardStats() {
+            fetch('/dashboard/stats')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        document.getElementById('total-missions').textContent = data.data.missions.total;
+                        document.getElementById('active-missions').textContent = data.data.missions.active;
+                    }
+                })
+                .catch(error => console.error('Error updating stats:', error));
+        }
+        
+        // Update stats every 30 seconds
+        setInterval(updateDashboardStats, 30000);
+    </script>
+</body>
+</html>

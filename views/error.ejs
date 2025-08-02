@@ -1,0 +1,47 @@
+<%- include('./partials/header') %>
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-body text-center">
+                    <div class="error-icon mb-4">
+                        <i class="fas fa-exclamation-triangle text-warning" style="font-size: 4rem;"></i>
+                    </div>
+                    <h1 class="display-4 text-danger mb-3">
+                        <% if (typeof status !== 'undefined') { %>
+                            Error <%= status %>
+                        <% } else { %>
+                            Error Occurred
+                        <% } %>
+                    </h1>
+                    <h2 class="h4 mb-4">
+                        <% if (typeof message !== 'undefined') { %>
+                            <%= message %>
+                        <% } else { %>
+                            Something went wrong
+                        <% } %>
+                    </h2>
+                    
+                    <% if (typeof error !== 'undefined' && error.stack && process.env.NODE_ENV === 'development') { %>
+                        <div class="alert alert-danger text-start mt-4">
+                            <h5>Stack Trace:</h5>
+                            <pre class="small"><%= error.stack %></pre>
+                        </div>
+                    <% } %>
+                    
+                    <div class="mt-4">
+                        <a href="/dashboard" class="btn btn-primary me-3">
+                            <i class="fas fa-home"></i> Return to Dashboard
+                        </a>
+                        <a href="javascript:history.back()" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left"></i> Go Back
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('./partials/footer') %>

@@ -1,0 +1,358 @@
+<%- include('partials/header') %>
+
+<div class="dashboard-container">
+    <!-- Dashboard Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="dashboard-header">
+                <h1 class="h2 mb-1">Mission Control Dashboard</h1>
+                <p class="text-muted mb-0">
+                    Welcome back, <strong><%= user.firstName %> <%= user.lastName %></strong> 
+                    <span class="badge <%= user.role === 'admin' ? 'bg-danger' : user.role === 'mission_controller' ? 'bg-primary' : user.role === 'medical_officer' ? 'bg-success' : 'bg-secondary' %>">
+                        <%= user.role.replace('_', ' ').toUpperCase() %>
+                    </span>
+                </p>
+                <div class="system-status">
+                    <i class="fas fa-circle text-success me-1"></i>
+                    <span class="system-status-indicator status-operational">All Systems Operational</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Stats Row -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="stat-card">
+                <div class="stat-card-body">
+                    <div class="stat-icon bg-primary">
+                        <i class="fas fa-rocket"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number" id="total-missions"><%= stats.missions.total %></div>
+                        <div class="stat-label">Total Missions</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 mb-3">
+            <div class="stat-card">
+                <div class="stat-card-body">
+                    <div class="stat-icon bg-success">
+                        <i class="fas fa-play-circle"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number" id="active-missions"><%= stats.missions.active %></div>
+                        <div class="stat-label">Active Missions</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="stat-card">
+                <div class="stat-card-body">
+                    <div class="stat-icon bg-info">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number"><%= stats.passengers.total %></div>
+                        <div class="stat-label">Registered Passengers</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="stat-card">
+                <div class="stat-card-body">
+                    <div class="stat-icon bg-warning">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number"><%= stats.riskAnalyses.highRisk %></div>
+                        <div class="stat-label">High Risk Alerts</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Row -->
+    <div class="row">
+        <!-- Left Column -->
+        <div class="col-lg-8">
+            <!-- Active Missions -->
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-rocket me-2"></i>Active Missions
+                    </h5>
+                    <a href="/missions" class="btn btn-sm btn-outline-primary">View All</a>
+                </div>
+                <div class="card-body">
+                    <% if (!roleData.myMissions || roleData.myMissions.length === 0) { %>
+                        <div class="text-center py-4">
+                            <i class="fas fa-rocket fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">No active missions at the moment</p>
+                            <% if (user.role === 'admin' || user.role === 'mission_controller') { %>
+                                <a href="/missions/new" class="btn btn-primary">Plan New Mission</a>
+                            <% } %>
+                        </div>
+                    <% } else { %>
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Mission</th>
+                                        <th>Vehicle</th>
+                                        <th>Crew</th>
+                                        <th>Launch</th>
+                                        <th>Risk Level</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% roleData.myMissions?.forEach(mission => { %>
+                                        <tr>
+                                            <td>
+                                                <div class="fw-semibold"><%= mission.name %></div>
+                                                <small class="text-muted"><%= mission.description?.substring(0, 50) || 'No description' %>...</small>
+                                            </td>
+                                            <td><%= mission.vehicle || 'TBD' %></td>
+                                            <td>
+                                                <span class="badge bg-light text-dark">
+                                                    <%= mission.crew?.length || 0 %> members
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <% if (mission.plannedLaunchDate) { %>
+                                                    <%= new Date(mission.plannedLaunchDate).toLocaleDateString() %>
+                                                <% } else { %>
+                                                    <span class="text-muted">TBD</span>
+                                                <% } %>
+                                            </td>
+                                            <td>
+                                                <% 
+                                                    let riskBadgeClass = 'bg-secondary';
+                                                    if (mission.riskLevel === 'low') riskBadgeClass = 'bg-success';
+                                                    else if (mission.riskLevel === 'medium') riskBadgeClass = 'bg-warning text-dark';
+                                                    else if (mission.riskLevel === 'high') riskBadgeClass = 'bg-danger';
+                                                %>
+                                                <span class="badge <%= riskBadgeClass %>">
+                                                    <%= mission.riskLevel ? mission.riskLevel.charAt(0).toUpperCase() + mission.riskLevel.slice(1) : 'Unknown' %>
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <% 
+                                                    let statusBadgeClass = 'bg-secondary';
+                                                    if (mission.status === 'active') statusBadgeClass = 'bg-success';
+                                                    else if (mission.status === 'scheduled') statusBadgeClass = 'bg-primary';
+                                                    else if (mission.status === 'planning') statusBadgeClass = 'bg-info';
+                                                %>
+                                                <span class="badge <%= statusBadgeClass %>">
+                                                    <%= mission.status?.charAt(0).toUpperCase() + mission.status?.slice(1) || 'Unknown' %>
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <div class="btn-group btn-group-sm">
+                                                    <a href="/missions/<%= mission._id %>" class="btn btn-outline-primary" data-bs-toggle="tooltip" title="View Details">
+                                                        <i class="fas fa-eye"></i>
+                                                    </a>
+                                                    <% if (user.role === 'admin' || user.role === 'mission_controller') { %>
+                                                        <a href="/missions/<%= mission._id %>/edit" class="btn btn-outline-secondary" data-bs-toggle="tooltip" title="Edit Mission">
+                                                            <i class="fas fa-edit"></i>
+                                                        </a>
+                                                    <% } %>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    <% }); %>
+                                </tbody>
+                            </table>
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+
+            <!-- Risk Analysis Overview -->
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-chart-radar me-2"></i>Risk Analysis Overview
+                    </h5>
+                    <a href="/risk-analysis" class="btn btn-sm btn-outline-primary">View All</a>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <canvas id="riskAnalysisChart" height="300"></canvas>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="risk-summary">
+                                <h6 class="fw-semibold mb-3">Recent Risk Assessments</h6>
+                                <% if (!recentActivities || recentActivities.length === 0) { %>
+                                    <p class="text-muted">No recent risk analyses</p>
+                                <% } else { %>
+                                    <% recentActivities.filter(activity => activity.type === 'risk_analysis').slice(0, 3).forEach(analysis => { %>
+                                        <div class="risk-item mb-3">
+                                            <div class="d-flex justify-content-between align-items-start">
+                                                <div>
+                                                    <div class="fw-semibold"><%= analysis.data?.mission || 'Unknown Mission' %></div>
+                                                    <small class="text-muted">
+                                                        Updated <%= new Date(analysis.timestamp).toLocaleDateString() %>
+                                                    </small>
+                                                </div>
+                                                <span class="badge bg-<%= analysis.data?.riskLevel === 'low' ? 'success' : analysis.data?.riskLevel === 'medium' ? 'warning text-dark' : 'danger' %>">
+                                                    <%= analysis.data?.riskLevel?.charAt(0).toUpperCase() + analysis.data?.riskLevel?.slice(1) || 'Unknown' %>
+                                                </span>
+                                            </div>
+                                        </div>
+                                    <% }); %>
+                                <% } %>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column -->
+        <div class="col-lg-4">
+            <!-- Quick Actions -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-bolt me-2"></i>Quick Actions
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <% if (user.role === 'admin' || user.role === 'mission_controller') { %>
+                            <a href="/missions/new" class="btn btn-primary">
+                                <i class="fas fa-plus me-2"></i>Plan New Mission
+                            </a>
+                        <% } %>
+                        
+                        <% if (user.role === 'medical_officer' || user.role === 'admin') { %>
+                            <a href="/medical/assessments/new" class="btn btn-success">
+                                <i class="fas fa-stethoscope me-2"></i>New Medical Assessment
+                            </a>
+                        <% } %>
+                        
+                        <a href="/risk-analysis/new" class="btn btn-warning">
+                            <i class="fas fa-exclamation-triangle me-2"></i>Risk Analysis
+                        </a>
+                        
+                        <% if (user.role === 'passenger') { %>
+                            <a href="/passengers/profile" class="btn btn-info">
+                                <i class="fas fa-user me-2"></i>Update Profile
+                            </a>
+                        <% } else { %>
+                            <a href="/passengers" class="btn btn-info">
+                                <i class="fas fa-users me-2"></i>Manage Passengers
+                            </a>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activities -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-history me-2"></i>Recent Activities
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <% if (recentActivities.length === 0) { %>
+                        <p class="text-muted text-center py-3">No recent activities</p>
+                    <% } else { %>
+                        <div class="activity-timeline">
+                            <% recentActivities.forEach(activity => { %>
+                                <div class="activity-item">
+                                    <div class="activity-icon">
+                                        <% if (activity.type === 'mission') { %>
+                                            <i class="fas fa-rocket text-primary"></i>
+                                        <% } else if (activity.type === 'medical_assessment') { %>
+                                            <i class="fas fa-stethoscope text-success"></i>
+                                        <% } else if (activity.type === 'risk_analysis') { %>
+                                            <i class="fas fa-exclamation-triangle text-warning"></i>
+                                        <% } else { %>
+                                            <i class="fas fa-info-circle text-info"></i>
+                                        <% } %>
+                                    </div>
+                                    <div class="activity-content">
+                                        <div class="activity-text"><%= activity.description %></div>
+                                        <small class="text-muted" data-timestamp="<%= new Date(activity.timestamp).getTime() %>">
+                                            <%= new Date(activity.timestamp).toLocaleDateString() %>
+                                        </small>
+                                    </div>
+                                </div>
+                            <% }); %>
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+
+            <!-- Medical Clearance Status (for Medical Officers) -->
+            <% if (user.role === 'medical_officer' || user.role === 'admin') { %>
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-heartbeat me-2"></i>Medical Clearance Overview
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="medicalStatusChart" height="250"></canvas>
+                        <div class="mt-3">
+                            <div class="row text-center">
+                                <div class="col-6">
+                                    <div class="fw-semibold text-success"><%= stats.medicalAssessments?.total || 0 %></div>
+                                    <small class="text-muted">Total Assessments</small>
+                                </div>
+                                <div class="col-6">
+                                    <div class="fw-semibold text-warning"><%= stats.medicalAssessments?.pending || 0 %></div>
+                                    <small class="text-muted">Pending</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            <% } %>
+
+            <!-- System Health -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-server me-2"></i>System Health
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="system-metrics">
+                        <div class="metric-item d-flex justify-content-between align-items-center mb-2">
+                            <span>Database</span>
+                            <span class="badge bg-success">Online</span>
+                        </div>
+                        <div class="metric-item d-flex justify-content-between align-items-center mb-2">
+                            <span>Authentication</span>
+                            <span class="badge bg-success">Operational</span>
+                        </div>
+                        <div class="metric-item d-flex justify-content-between align-items-center mb-2">
+                            <span>Risk Analysis AI</span>
+                            <span class="badge bg-success">Active</span>
+                        </div>
+                        <div class="metric-item d-flex justify-content-between align-items-center">
+                            <span>External APIs</span>
+                            <span class="badge bg-warning text-dark">Limited</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('partials/footer') %>

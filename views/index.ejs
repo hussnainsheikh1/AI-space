@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/css/style.css">
+    
+    <style>
+        .hero-section {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><circle cx="200" cy="200" r="2" fill="rgba(255,255,255,0.3)"/><circle cx="800" cy="300" r="1" fill="rgba(255,255,255,0.2)"/><circle cx="400" cy="600" r="1.5" fill="rgba(255,255,255,0.4)"/><circle cx="900" cy="700" r="1" fill="rgba(255,255,255,0.3)"/><circle cx="100" cy="800" r="2" fill="rgba(255,255,255,0.2)"/><circle cx="600" cy="100" r="1" fill="rgba(255,255,255,0.5)"/></svg>');
+            opacity: 0.6;
+        }
+        
+        .feature-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        
+        .stats-section {
+            background: linear-gradient(45deg, #f8f9fa 0%, #e9ecef 100%);
+        }
+    </style>
+</head>
+<body class="<%= pageClass %>">
+    <!-- Flash Messages -->
+    <%- include('partials/flash-messages') %>
+    
+    <!-- Hero Section -->
+    <section class="hero-section text-white">
+        <div class="container position-relative">
+            <div class="row align-items-center">
+                <div class="col-lg-6">
+                    <h1 class="display-3 fw-bold mb-4">
+                        <i class="bi bi-rocket-takeoff me-3"></i>
+                        AI Space Mission Control
+                    </h1>
+                    <p class="lead mb-4">
+                        Advanced risk analysis and passenger management system powered by artificial intelligence.
+                        Ensuring safe and successful space missions through comprehensive monitoring and assessment.
+                    </p>
+                    <div class="d-flex gap-3 flex-wrap">
+                        <a href="/auth/login" class="btn btn-light btn-lg px-4">
+                            <i class="bi bi-box-arrow-in-right me-2"></i>
+                            Login to Mission Control
+                        </a>
+                        <a href="/auth/register" class="btn btn-outline-light btn-lg px-4">
+                            <i class="bi bi-person-plus me-2"></i>
+                            Register as Passenger
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-6 text-center">
+                    <div class="position-relative">
+                        <i class="bi bi-globe2 display-1 text-white-50"></i>
+                        <div class="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center">
+                            <div class="spinner-border text-light" style="width: 3rem; height: 3rem;" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Features Section -->
+    <section class="py-5">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 class="display-5 fw-bold mb-3">Mission Control Features</h2>
+                <p class="lead text-muted">Comprehensive tools for space mission management and passenger safety</p>
+            </div>
+            
+            <div class="row g-4">
+                <div class="col-md-6 col-lg-3">
+                    <div class="card feature-card h-100 border-0 shadow-sm">
+                        <div class="card-body text-center p-4">
+                            <div class="bg-primary bg-gradient rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                                <i class="bi bi-shield-exclamation text-white fs-4"></i>
+                            </div>
+                            <h5 class="card-title">AI Risk Analysis</h5>
+                            <p class="card-text text-muted">
+                                Advanced AI algorithms analyze mission risks in real-time, providing comprehensive assessments and recommendations.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6 col-lg-3">
+                    <div class="card feature-card h-100 border-0 shadow-sm">
+                        <div class="card-body text-center p-4">
+                            <div class="bg-success bg-gradient rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                                <i class="bi bi-people text-white fs-4"></i>
+                            </div>
+                            <h5 class="card-title">Passenger Management</h5>
+                            <p class="card-text text-muted">
+                                Complete passenger lifecycle management including registration, medical clearance, and mission assignment.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6 col-lg-3">
+                    <div class="card feature-card h-100 border-0 shadow-sm">
+                        <div class="card-body text-center p-4">
+                            <div class="bg-danger bg-gradient rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                                <i class="bi bi-heart-pulse text-white fs-4"></i>
+                            </div>
+                            <h5 class="card-title">Medical Assessment</h5>
+                            <p class="card-text text-muted">
+                                Comprehensive medical evaluations and monitoring to ensure passenger fitness for space travel.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6 col-lg-3">
+                    <div class="card feature-card h-100 border-0 shadow-sm">
+                        <div class="card-body text-center p-4">
+                            <div class="bg-warning bg-gradient rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                                <i class="bi bi-airplane text-white fs-4"></i>
+                            </div>
+                            <h5 class="card-title">Mission Planning</h5>
+                            <p class="card-text text-muted">
+                                Advanced mission planning tools with real-time monitoring and comprehensive safety protocols.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Stats Section -->
+    <section class="stats-section py-5">
+        <div class="container">
+            <div class="row text-center g-4">
+                <div class="col-md-3 col-sm-6">
+                    <div class="card border-0 bg-transparent">
+                        <div class="card-body">
+                            <i class="bi bi-rocket-takeoff text-primary display-4 mb-3"></i>
+                            <h3 class="fw-bold">500+</h3>
+                            <p class="text-muted mb-0">Successful Missions</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <div class="card border-0 bg-transparent">
+                        <div class="card-body">
+                            <i class="bi bi-people text-success display-4 mb-3"></i>
+                            <h3 class="fw-bold">2,500+</h3>
+                            <p class="text-muted mb-0">Safe Passengers</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <div class="card border-0 bg-transparent">
+                        <div class="card-body">
+                            <i class="bi bi-shield-check text-warning display-4 mb-3"></i>
+                            <h3 class="fw-bold">99.9%</h3>
+                            <p class="text-muted mb-0">Safety Record</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <div class="card border-0 bg-transparent">
+                        <div class="card-body">
+                            <i class="bi bi-clock text-info display-4 mb-3"></i>
+                            <h3 class="fw-bold">24/7</h3>
+                            <p class="text-muted mb-0">Mission Support</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Call to Action -->
+    <section class="py-5 bg-dark text-white">
+        <div class="container text-center">
+            <h2 class="display-6 fw-bold mb-4">Ready for Your Space Adventure?</h2>
+            <p class="lead mb-4">
+                Join thousands of passengers who trust our advanced mission control system for their space travel experience.
+            </p>
+            <a href="/auth/register" class="btn btn-primary btn-lg px-5">
+                <i class="bi bi-rocket-takeoff me-2"></i>
+                Start Your Journey
+            </a>
+        </div>
+    </section>
+    
+    <!-- Footer -->
+    <%- include('partials/footer') %>
+    
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JS -->
+    <script src="/js/main.js"></script>
+</body>
+</html>
